@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Activity Log</title>
+<meta name="theme-color" content="#15181D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap');
+  :root {
+    --bg: #15181D;
+    --panel: #1D2128;
+    --line: #2A2F38;
+    --steel: #3B4A5A;
+    --amber: #E8A33D;
+    --cream: #F2F1EA;
+    --creamDim: #8B8E96;
+    --red: #C1443C;
+    --green: #4C8C6B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: radial-gradient(ellipse at top, #1A1E25 0%, var(--bg) 55%); color: var(--cream); font-family: 'Work Sans', sans-serif; min-height: 100vh; }
+  input:focus { outline: none; border-color: var(--amber) !important; }
+  .header { border-bottom: 1px solid var(--line); padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .eyebrow { font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 0.25em; color: var(--amber); font-weight: 600; }
+  .datestr { font-size: 12px; color: var(--creamDim); margin-top: 2px; }
+  .streakNum { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 600; text-align: right; }
+  .streakLabel { font-size: 10px; letter-spacing: 0.1em; color: var(--creamDim); text-align: right; }
+  .gaugeRowBig { display: flex; justify-content: center; gap: 28px; padding: 26px 16px 8px; background: linear-gradient(180deg, var(--panel) 0%, transparent 100%); flex-wrap: wrap; }
+  .gaugeRowSmall { display: flex; justify-content: center; gap: 18px; padding: 6px 16px 20px; flex-wrap: wrap; }
+  .gaugeWrap { display: flex; flex-direction: column; align-items: center; }
+  .gaugeLabel { font-family: 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--creamDim); font-weight: 500; }
+  .panelBox { margin: 0 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+  .panelTitle { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.15em; color: var(--creamDim); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .fieldLabel { font-size: 10px; color: var(--creamDim); margin-bottom: 4px; letter-spacing: 0.06em; }
+  .numInput { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; color: var(--cream); font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 500; padding: 8px 6px; text-align: center; }
+  .hint { font-size: 10px; color: var(--creamDim); margin-top: 10px; line-height: 1.4; }
+  .saveFlash { font-size: 10px; color: var(--green); letter-spacing: 0.08em; opacity: 0; transition: opacity 0.4s; }
+  .saveFlash.show { opacity: 1; }
+  .rowBetween { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .chartArea { height: 150px; display: flex; align-items: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .dayCol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+  .bar { width: 60%; border-radius: 2px 2px 0 0; min-height: 2px; }
+  .dayLabel { font-size: 10px; color: var(--creamDim); margin-top: 6px; }
+  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 10px; color: var(--creamDim); }
+  .legendDot { width: 8px; height: 8px; border-radius: 1px; display: inline-block; margin-right: 5px; }
+  .toggleRow { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .weekTotals { font-size: 10px; color: var(--creamDim); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="eyebrow">ACTIVITY LOG</div>
+    <div class="datestr" id="dateStr"></div>
+  </div>
+  <div>
+    <div class="streakNum" id="streakNum">0</div>
+    <div class="streakLabel">DAY STREAK</div>
+  </div>
+</div>
+
+<div class="gaugeRowBig" id="gaugeRowBig"></div>
+<div class="gaugeRowSmall" id="gaugeRowSmall"></div>
+
+<div class="panelBox">
+  <div class="rowBetween">
+    <div class="panelTitle">LOG TODAY'S NUMBERS</div>
+    <div class="saveFlash" id="saveFlash">SAVED</div>
+  </div>
+  <div class="grid3" id="entryGrid"></div>
+  <div class="hint">Pull these from your DriveCentric activity screen — updates save automatically as you type. Data is stored only on this device's browser.</div>
+</div>
+
+<div class="panelBox">
+  <div class="rowBetween">
+    <div class="panelTitle">LAST 7 DAYS</div>
+    <div class="weekTotals" id="weekTotals"></div>
+  </div>
+  <div class="chartArea" id="chartArea"></div>
+  <div class="legend">
+    <span><span class="legendDot" style="background:var(--steel)"></span>Calls</span>
+    <span><span class="legendDot" style="background:var(--amber)"></span>Videos</span>
+  </div>
+</div>
+
+<div class="panelBox">
+  <div class="toggleRow" id="goalsToggle">
+    <div class="panelTitle">DAILY GOALS</div>
+    <div id="goalsChevron" style="font-size:16px;color:var(--creamDim);">+</div>
+  </div>
+  <div class="grid3" id="goalsGrid" style="display:none;"></div>
+</div>
+
+<script>
+  const METRICS = [
+    { key: "calls", label: "Calls", short: "CALLS" },
+    { key: "videos", label: "Videos", short: "VIDS" },
+    { key: "texts", label: "Texts", short: "TXT" },
+    { key: "emails", label: "Emails", short: "EML" },
+    { key: "aptSet", label: "Apt Set", short: "APT" },
+  ];
+  const DEFAULT_GOALS = { calls: 60, videos: 15, texts: 40, emails: 15, aptSet: 6 };
+  const COLORS = { steel: "#3B4A5A", amber: "#E8A33D", red: "#C1443C", green: "#4C8C6B", line: "#2A2F38", cream: "#F2F1EA", creamDim: "#8B8E96" };
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  function keyForOffset(i) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+
+  let goals = JSON.parse(localStorage.getItem("goals") || "null") || { ...DEFAULT_GOALS };
+  const TODAY = todayKey();
+
+  function getEntry(key) {
+    return JSON.parse(localStorage.getItem("log:" + key) || "null") || {};
+  }
+  function setEntry(key, vals) {
+    localStorage.setItem("log:" + key, JSON.stringify(vals));
+  }
+
+  function statusColor(pct) {
+    if (pct >= 1) return COLORS.green;
+    if (pct >= 0.6) return COLORS.amber;
+    return COLORS.red;
+  }
+
+  function gaugeSVG(value, goal, big) {
+    const pct = goal > 0 ? Math.min(value / goal, 1) : 0;
+    const color = statusColor(goal > 0 ? value / goal : 0);
+    const size = big ? 168 : 108;
+    const stroke = big ? 12 : 9;
+    const r = (size - stroke) / 2;
+    const cx = size / 2;
+    const cy = size / 2 + r * 0.15;
+    const polar = (angleDeg, radius) => {
+      const rad = (Math.PI / 180) * angleDeg;
+      return { x: cx + radius * Math.cos(rad), y: cy - radius * Math.sin(rad) };
+    };
+    const startAngle = 180, endAngle = 0;
+    const angle = startAngle - (startAngle - endAngle) * pct;
+    const startPt = polar(startAngle, r);
+    const endPt = polar(endAngle, r);
+    const valPt = polar(angle, r);
+    const bgArc = `M ${startPt.x} ${startPt.y} A ${r} ${r} 0 0 1 ${endPt.x} ${endPt.y}`;
+    const largeArc = angle < 90 ? 1 : 0;
+    const valArc = `M ${startPt.x} ${startPt.y} A ${r} ${r} 0 ${largeArc} 1 ${valPt.x} ${valPt.y}`;
+    return `<svg width="${size}" height="${cy + stroke}" style="overflow:visible">
+      <path d="${bgArc}" fill="none" stroke="${COLORS.line}" stroke-width="${stroke}" stroke-linecap="round"/>
+      <path d="${valArc}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" style="transition: all .5s"/>
+      <text x="${cx}" y="${cy - r*0.15}" text-anchor="middle" fill="${COLORS.cream}" style="font-family:'Oswald',sans-serif;font-size:${big?34:22}px;font-weight:600">${value}</text>
+      <text x="${cx}" y="${cy - r*0.15 + (big?20:15)}" text-anchor="middle" fill="${COLORS.creamDim}" style="font-family:'Work Sans',sans-serif;font-size:${big?12:10}px">/ ${goal}</text>
+    </svg>`;
+  }
+
+  function draftForToday() {
+    const e = getEntry(TODAY);
+    const d = {};
+    METRICS.forEach(m => d[m.key] = e[m.key] != null ? e[m.key] : 0);
+    return d;
+  }
+
+  function render() {
+    document.getElementById("dateStr").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    const draft = draftForToday();
+
+    // gauges
+    const big = METRICS.filter(m => m.key === "calls" || m.key === "videos");
+    const small = METRICS.filter(m => m.key !== "calls" && m.key !== "videos");
+    document.getElementById("gaugeRowBig").innerHTML = big.map(m => `
+      <div class="gaugeWrap">${gaugeSVG(draft[m.key], goals[m.key], true)}<div class="gaugeLabel" style="font-size:15px;margin-top:2px;">${m.label.toUpperCase()}</div></div>
+    `).join("");
+    document.getElementById("gaugeRowSmall").innerHTML = small.map(m => `
+      <div class="gaugeWrap">${gaugeSVG(draft[m.key], goals[m.key], false)}<div class="gaugeLabel" style="font-size:11px;">${m.label.toUpperCase()}</div></div>
+    `).join("");
+
+    // entry grid
+    document.getElementById("entryGrid").innerHTML = METRICS.map(m => `
+      <div>
+        <div class="fieldLabel">${m.short}</div>
+        <input class="numInput" type="text" inputmode="numeric" data-key="${m.key}" value="${draft[m.key] || ""}" placeholder="0">
+      </div>
+    `).join("");
+    document.querySelectorAll("#entryGrid input").forEach(inp => {
+      inp.addEventListener("input", e => {
+        const v = e.target.value;
+        if (v !== "" && !/^\d{0,4}$/.test(v)) { e.target.value = v.replace(/\D/g,"").slice(0,4); }
+      });
+      inp.addEventListener("blur", saveToday);
+      inp.addEventListener("change", saveToday);
+    });
+
+    // goals grid
+    document.getElementById("goalsGrid").innerHTML = METRICS.map(m => `
+      <div>
+        <div class="fieldLabel">${m.short}</div>
+        <input class="numInput" style="font-size:16px;padding:7px 6px;" type="text" inputmode="numeric" data-goalkey="${m.key}" value="${goals[m.key]}">
+      </div>
+    `).join("");
+    document.querySelectorAll("#goalsGrid input").forEach(inp => {
+      inp.addEventListener("change", e => {
+        const v = e.target.value;
+        goals[e.target.dataset.goalkey] = v === "" ? 0 : Number(v);
+        localStorage.setItem("goals", JSON.stringify(goals));
+        render();
+      });
+    });
+
+    // streak
+    let streak = 0;
+    for (let i = 0; i < 60; i++) {
+      const key = keyForOffset(i);
+      const rec = key === TODAY ? draft : getEntry(key);
+      if (!rec || Object.keys(rec).length === 0) break;
+      if ((rec.calls || 0) >= goals.calls && (rec.videos || 0) >= goals.videos) streak++;
+      else break;
+    }
+    document.getElementById("streakNum").textContent = streak;
+    document.getElementById("streakNum").style.color = streak > 0 ? COLORS.amber : COLORS.creamDim;
+
+    // 7 day chart
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const key = keyForOffset(i);
+      const rec = key === TODAY ? draft : getEntry(key);
+      const dayLabel = new Date(new Date().setDate(new Date().getDate() - i)).toLocaleDateString(undefined, { weekday: "short" }).toUpperCase();
+      days.push({ key, dayLabel, calls: rec.calls || 0, videos: rec.videos || 0 });
+    }
+    const maxVal = Math.max(1, ...days.map(d => Math.max(d.calls, d.videos)));
+    document.getElementById("chartArea").innerHTML = days.map(d => `
+      <div class="dayCol">
+        <div style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center;">
+          <div class="bar" style="height:${(d.calls/maxVal*100).toFixed(0)}%;background:${COLORS.steel};"></div>
+          <div class="bar" style="height:${(d.videos/maxVal*100).toFixed(0)}%;background:${COLORS.amber};"></div>
+        </div>
+        <div class="dayLabel">${d.dayLabel}</div>
+      </div>
+    `).join("");
+    const totals = days.reduce((a, d) => ({ calls: a.calls + d.calls, videos: a.videos + d.videos }), { calls: 0, videos: 0 });
+    document.getElementById("weekTotals").textContent = `${totals.calls} calls · ${totals.videos} videos`;
+  }
+
+  function saveToday() {
+    const vals = {};
+    METRICS.forEach(m => {
+      const inp = document.querySelector(`#entryGrid input[data-key="${m.key}"]`);
+      vals[m.key] = inp && inp.value !== "" ? Number(inp.value) : 0;
+    });
+    setEntry(TODAY, vals);
+    const flash = document.getElementById("saveFlash");
+    flash.classList.add("show");
+    setTimeout(() => flash.classList.remove("show"), 900);
+    render();
+  }
+
+  document.getElementById("goalsToggle").addEventListener("click", () => {
+    const grid = document.getElementById("goalsGrid");
+    const chevron = document.getElementById("goalsChevron");
+    const open = grid.style.display !== "none";
+    grid.style.display = open ? "none" : "grid";
+    chevron.textContent = open ? "+" : "–";
+  });
+
+  render();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
