@@ -1,7 +1,7 @@
 {
-  "name": "Activity Log",
-  "short_name": "Activity Log",
-  "description": "Daily calls, texts, emails, and video activity tracker for car sales.",
+  "name": "Team Activity Log",
+  "short_name": "Team Log",
+  "description": "Team activity, lead source, and leaderboard tracker for car sales.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

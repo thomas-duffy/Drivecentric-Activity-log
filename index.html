@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>Activity Log</title>
+<title>Team Activity Log</title>
 <meta name="theme-color" content="#15181D">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -11,91 +11,74 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap');
   :root {
-    --bg: #15181D;
-    --panel: #1D2128;
-    --line: #2A2F38;
-    --steel: #3B4A5A;
-    --amber: #E8A33D;
-    --cream: #F2F1EA;
-    --creamDim: #8B8E96;
-    --red: #C1443C;
-    --green: #4C8C6B;
+    --bg: #15181D; --panel: #1D2128; --line: #2A2F38; --steel: #3B4A5A;
+    --amber: #E8A33D; --cream: #F2F1EA; --creamDim: #8B8E96; --red: #C1443C; --green: #4C8C6B;
+    --blue: #7C93AC;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: radial-gradient(ellipse at top, #1A1E25 0%, var(--bg) 55%); color: var(--cream); font-family: 'Work Sans', sans-serif; min-height: 100vh; }
   input:focus { outline: none; border-color: var(--amber) !important; }
-  .header { border-bottom: 1px solid var(--line); padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .header { border-bottom: 1px solid var(--line); padding: 20px 20px 14px; }
   .eyebrow { font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 0.25em; color: var(--amber); font-weight: 600; }
   .datestr { font-size: 12px; color: var(--creamDim); margin-top: 2px; }
-  .streakNum { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 600; text-align: right; }
-  .streakLabel { font-size: 10px; letter-spacing: 0.1em; color: var(--creamDim); text-align: right; }
-  .gaugeRowBig { display: flex; justify-content: center; gap: 28px; padding: 26px 16px 8px; background: linear-gradient(180deg, var(--panel) 0%, transparent 100%); flex-wrap: wrap; }
-  .gaugeRowSmall { display: flex; justify-content: center; gap: 18px; padding: 6px 16px 20px; flex-wrap: wrap; }
-  .gaugeWrap { display: flex; flex-direction: column; align-items: center; }
-  .gaugeLabel { font-family: 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--creamDim); font-weight: 500; }
+  .chipsRow { display: flex; gap: 8px; padding: 16px 16px 4px; overflow-x: auto; }
+  .chip { flex-shrink: 0; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; background: var(--panel); border: 1px solid var(--line); color: var(--cream); white-space: nowrap; }
+  .chip.active { background: var(--amber); border-color: var(--amber); color: #15181D; }
+  .chip.addChip { background: transparent; border: 1px dashed var(--creamDim); color: var(--creamDim); }
   .panelBox { margin: 0 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
   .panelTitle { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.15em; color: var(--creamDim); }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .subTitle { font-size: 9px; color: var(--creamDim); margin-bottom: 10px; line-height: 1.4; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .fieldLabel { font-size: 10px; color: var(--creamDim); margin-bottom: 4px; letter-spacing: 0.06em; }
   .numInput { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; color: var(--cream); font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 500; padding: 8px 6px; text-align: center; }
-  .hint { font-size: 10px; color: var(--creamDim); margin-top: 10px; line-height: 1.4; }
+  .sectionLabel { font-size: 10px; color: var(--creamDim); margin: 14px 0 8px; letter-spacing: 0.1em; font-family: 'Oswald', sans-serif; }
+  .rowBetween { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .saveFlash { font-size: 10px; color: var(--green); letter-spacing: 0.08em; opacity: 0; transition: opacity 0.4s; }
   .saveFlash.show { opacity: 1; }
-  .rowBetween { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .chartArea { height: 150px; display: flex; align-items: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .dayCol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
-  .bar { width: 60%; border-radius: 2px 2px 0 0; min-height: 2px; }
-  .dayLabel { font-size: 10px; color: var(--creamDim); margin-top: 6px; }
-  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 10px; color: var(--creamDim); }
-  .legendDot { width: 8px; height: 8px; border-radius: 1px; display: inline-block; margin-right: 5px; }
+  .gaugeRowBig { display: flex; justify-content: center; gap: 22px; padding: 10px 16px 6px; flex-wrap: wrap; }
+  .gaugeRowSmall { display: flex; justify-content: center; gap: 14px; padding: 6px 16px 18px; flex-wrap: wrap; }
+  .gaugeWrap { display: flex; flex-direction: column; align-items: center; }
+  .gaugeLabel { font-family: 'Oswald', sans-serif; letter-spacing: 0.1em; color: var(--creamDim); font-weight: 500; }
+  .loggingFor { padding: 18px 16px 4px; font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.1em; color: var(--creamDim); text-align: center; }
+  .loggingFor span { color: var(--cream); }
+  .scopeToggle { display: flex; gap: 4px; }
+  .scopeBtn { padding: 4px 10px; border-radius: 3px; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; border: 1px solid var(--line); color: var(--creamDim); background: transparent; }
+  .scopeBtn.active { background: var(--amber); color: #15181D; border-color: var(--amber); }
+  .lbRow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .lbRow:last-child { border-bottom: none; }
+  .lbRank { width: 22px; text-align: center; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 14px; color: var(--creamDim); }
+  .lbName { flex: 1; font-size: 14px; }
+  .lbStat { text-align: right; min-width: 32px; }
+  .lbStatVal { font-family: 'Oswald', sans-serif; font-size: 13px; }
+  .lbStatLabel { font-size: 8px; color: var(--creamDim); letter-spacing: 0.05em; }
+  .lbPace { text-align: right; min-width: 46px; border-left: 1px solid var(--line); padding-left: 10px; }
+  .lbPaceVal { font-family: 'Oswald', sans-serif; font-size: 16px; font-weight: 600; }
+  .leadHeader { display: flex; padding: 0 0 8px; font-size: 9px; color: var(--creamDim); letter-spacing: 0.05em; }
+  .leadRow { display: flex; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .leadName { flex: 1; font-size: 14px; }
   .toggleRow { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-  .weekTotals { font-size: 10px; color: var(--creamDim); }
+  .manageRow { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .removeBtn { color: var(--red); font-size: 12px; cursor: pointer; font-family: 'Oswald', sans-serif; }
+  .addRow { display: flex; gap: 8px; margin-top: 12px; }
+  .textInput { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; color: var(--cream); padding: 8px 10px; font-size: 13px; }
+  .addBtn { background: var(--amber); color: #15181D; padding: 8px 16px; border-radius: 3px; font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .emptyState { margin: 24px 16px; text-align: center; color: var(--creamDim); font-size: 13px; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div>
-    <div class="eyebrow">ACTIVITY LOG</div>
-    <div class="datestr" id="dateStr"></div>
-  </div>
-  <div>
-    <div class="streakNum" id="streakNum">0</div>
-    <div class="streakLabel">DAY STREAK</div>
-  </div>
+  <div class="eyebrow">TEAM ACTIVITY LOG</div>
+  <div class="datestr" id="dateStr"></div>
 </div>
 
-<div class="gaugeRowBig" id="gaugeRowBig"></div>
-<div class="gaugeRowSmall" id="gaugeRowSmall"></div>
-
-<div class="panelBox">
-  <div class="rowBetween">
-    <div class="panelTitle">LOG TODAY'S NUMBERS</div>
-    <div class="saveFlash" id="saveFlash">SAVED</div>
-  </div>
-  <div class="grid3" id="entryGrid"></div>
-  <div class="hint">Pull these from your DriveCentric activity screen — updates save automatically as you type. Data is stored only on this device's browser.</div>
-</div>
-
-<div class="panelBox">
-  <div class="rowBetween">
-    <div class="panelTitle">LAST 7 DAYS</div>
-    <div class="weekTotals" id="weekTotals"></div>
-  </div>
-  <div class="chartArea" id="chartArea"></div>
-  <div class="legend">
-    <span><span class="legendDot" style="background:var(--steel)"></span>Calls</span>
-    <span><span class="legendDot" style="background:var(--amber)"></span>Videos</span>
-  </div>
-</div>
-
-<div class="panelBox">
-  <div class="toggleRow" id="goalsToggle">
-    <div class="panelTitle">DAILY GOALS</div>
-    <div id="goalsChevron" style="font-size:16px;color:var(--creamDim);">+</div>
-  </div>
-  <div class="grid3" id="goalsGrid" style="display:none;"></div>
-</div>
+<div class="chipsRow" id="chipsRow"></div>
+<div id="manageBox"></div>
+<div id="emptyState"></div>
+<div id="loggingSection"></div>
+<div id="leaderboardSection"></div>
+<div id="leadsSection"></div>
+<div id="goalsSection"></div>
 
 <script>
   const METRICS = [
@@ -105,8 +88,16 @@
     { key: "emails", label: "Emails", short: "EML" },
     { key: "aptSet", label: "Apt Set", short: "APT" },
   ];
-  const DEFAULT_GOALS = { calls: 60, videos: 15, texts: 40, emails: 15, aptSet: 6 };
-  const COLORS = { steel: "#3B4A5A", amber: "#E8A33D", red: "#C1443C", green: "#4C8C6B", line: "#2A2F38", cream: "#F2F1EA", creamDim: "#8B8E96" };
+  const LEAD_METRICS = [
+    { key: "freshUp", label: "Fresh Up", short: "FRESH" },
+    { key: "phoneUp", label: "Phone Up", short: "PHONE" },
+    { key: "internetUp", label: "Internet Up", short: "NET" },
+  ];
+  const ALL_METRICS = METRICS.concat(LEAD_METRICS);
+  const DEFAULT_GOALS = { calls: 60, videos: 15, texts: 40, emails: 15, aptSet: 6, freshUp: 25, phoneUp: 10, internetUp: 55 };
+  const COLORS = { steel: "#3B4A5A", amber: "#E8A33D", red: "#C1443C", green: "#4C8C6B", line: "#2A2F38", cream: "#F2F1EA", creamDim: "#8B8E96", blue: "#7C93AC" };
+  const RANK_COLORS = ["#E8A33D", "#B8BCC4", "#A66A3E"];
+  const VIDEO_WEIGHT = 0.55, CALL_WEIGHT = 0.45;
 
   function todayKey() {
     const d = new Date();
@@ -117,28 +108,54 @@
     d.setDate(d.getDate() - i);
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   }
-
-  let goals = JSON.parse(localStorage.getItem("goals") || "null") || { ...DEFAULT_GOALS };
-  const TODAY = todayKey();
-
-  function getEntry(key) {
-    return JSON.parse(localStorage.getItem("log:" + key) || "null") || {};
+  function monthDayKeys() {
+    const now = new Date();
+    return Array.from({ length: now.getDate() }, (_, i) => keyForOffset(i));
   }
-  function setEntry(key, vals) {
-    localStorage.setItem("log:" + key, JSON.stringify(vals));
-  }
-
   function statusColor(pct) {
     if (pct >= 1) return COLORS.green;
     if (pct >= 0.6) return COLORS.amber;
     return COLORS.red;
   }
 
+  const TODAY = todayKey();
+
+  let roster = JSON.parse(localStorage.getItem("roster") || "[]");
+  let goals = Object.assign({}, DEFAULT_GOALS, JSON.parse(localStorage.getItem("goals") || "null") || {});
+  let activeId = localStorage.getItem("activeStaff") || (roster[0] && roster[0].id) || null;
+  let managingStaff = false;
+  let editingGoals = false;
+  let boardScope = "today";
+  let draft = {};
+
+  function getEntry(id, key) {
+    return JSON.parse(localStorage.getItem(`log:${id}:${key}`) || "null") || {};
+  }
+  function setEntryStorage(id, key, vals) {
+    localStorage.setItem(`log:${id}:${key}`, JSON.stringify(vals));
+  }
+  function saveRoster() { localStorage.setItem("roster", JSON.stringify(roster)); }
+  function saveGoals() { localStorage.setItem("goals", JSON.stringify(goals)); }
+
+  function loadDraftForActive() {
+    if (!activeId) { draft = {}; return; }
+    const rec = getEntry(activeId, TODAY);
+    draft = {};
+    ALL_METRICS.forEach(m => draft[m.key] = rec[m.key] != null ? String(rec[m.key]) : "");
+  }
+  loadDraftForActive();
+
+  function draftVals() {
+    const out = {};
+    ALL_METRICS.forEach(m => out[m.key] = Number(draft[m.key]) || 0);
+    return out;
+  }
+
   function gaugeSVG(value, goal, big) {
     const pct = goal > 0 ? Math.min(value / goal, 1) : 0;
     const color = statusColor(goal > 0 ? value / goal : 0);
-    const size = big ? 168 : 108;
-    const stroke = big ? 12 : 9;
+    const size = big ? 150 : 100;
+    const stroke = big ? 11 : 8;
     const r = (size - stroke) / 2;
     const cx = size / 2;
     const cy = size / 2 + r * 0.15;
@@ -157,40 +174,130 @@
     return `<svg width="${size}" height="${cy + stroke}" style="overflow:visible">
       <path d="${bgArc}" fill="none" stroke="${COLORS.line}" stroke-width="${stroke}" stroke-linecap="round"/>
       <path d="${valArc}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" style="transition: all .5s"/>
-      <text x="${cx}" y="${cy - r*0.15}" text-anchor="middle" fill="${COLORS.cream}" style="font-family:'Oswald',sans-serif;font-size:${big?34:22}px;font-weight:600">${value}</text>
-      <text x="${cx}" y="${cy - r*0.15 + (big?20:15)}" text-anchor="middle" fill="${COLORS.creamDim}" style="font-family:'Work Sans',sans-serif;font-size:${big?12:10}px">/ ${goal}</text>
+      <text x="${cx}" y="${cy - r*0.15}" text-anchor="middle" fill="${COLORS.cream}" style="font-family:'Oswald',sans-serif;font-size:${big?30:20}px;font-weight:600">${value}</text>
+      <text x="${cx}" y="${cy - r*0.15 + (big?18:14)}" text-anchor="middle" fill="${COLORS.creamDim}" style="font-family:'Work Sans',sans-serif;font-size:${big?11:9}px">/ ${goal}</text>
     </svg>`;
   }
 
-  function draftForToday() {
-    const e = getEntry(TODAY);
-    const d = {};
-    METRICS.forEach(m => d[m.key] = e[m.key] != null ? e[m.key] : 0);
-    return d;
+  function renderChips() {
+    let html = "";
+    roster.forEach(s => {
+      html += `<div class="chip ${s.id === activeId ? "active" : ""}" data-select="${s.id}">${escapeHtml(s.name)}</div>`;
+    });
+    html += `<div class="chip addChip" id="manageToggle">+ Manage</div>`;
+    document.getElementById("chipsRow").innerHTML = html;
+    document.querySelectorAll("[data-select]").forEach(el => {
+      el.addEventListener("click", () => {
+        activeId = el.dataset.select;
+        localStorage.setItem("activeStaff", activeId);
+        loadDraftForActive();
+        renderAll();
+      });
+    });
+    document.getElementById("manageToggle").addEventListener("click", () => {
+      managingStaff = !managingStaff;
+      renderAll();
+    });
   }
 
-  function render() {
-    document.getElementById("dateStr").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-    const draft = draftForToday();
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
 
-    // gauges
-    const big = METRICS.filter(m => m.key === "calls" || m.key === "videos");
-    const small = METRICS.filter(m => m.key !== "calls" && m.key !== "videos");
-    document.getElementById("gaugeRowBig").innerHTML = big.map(m => `
-      <div class="gaugeWrap">${gaugeSVG(draft[m.key], goals[m.key], true)}<div class="gaugeLabel" style="font-size:15px;margin-top:2px;">${m.label.toUpperCase()}</div></div>
+  function renderManageBox() {
+    const box = document.getElementById("manageBox");
+    if (!managingStaff) { box.innerHTML = ""; return; }
+    let rows = roster.map(s => `
+      <div class="manageRow">
+        <span style="font-size:14px;">${escapeHtml(s.name)}</span>
+        <span class="removeBtn" data-remove="${s.id}">REMOVE</span>
+      </div>
     `).join("");
-    document.getElementById("gaugeRowSmall").innerHTML = small.map(m => `
-      <div class="gaugeWrap">${gaugeSVG(draft[m.key], goals[m.key], false)}<div class="gaugeLabel" style="font-size:11px;">${m.label.toUpperCase()}</div></div>
-    `).join("");
+    box.innerHTML = `
+      <div class="panelBox" style="margin-top:10px;">
+        <div class="panelTitle" style="margin-bottom:10px;">STAFF ROSTER</div>
+        ${rows}
+        <div class="addRow">
+          <input class="textInput" id="newNameInput" placeholder="Add staff name">
+          <div class="addBtn" id="addStaffBtn">ADD</div>
+        </div>
+      </div>
+    `;
+    document.querySelectorAll("[data-remove]").forEach(el => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.remove;
+        roster = roster.filter(s => s.id !== id);
+        saveRoster();
+        if (activeId === id) {
+          activeId = roster[0] ? roster[0].id : null;
+          localStorage.setItem("activeStaff", activeId || "");
+          loadDraftForActive();
+        }
+        renderAll();
+      });
+    });
+    const addFn = () => {
+      const input = document.getElementById("newNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const id = "s_" + Date.now();
+      roster.push({ id, name });
+      saveRoster();
+      activeId = id;
+      localStorage.setItem("activeStaff", activeId);
+      loadDraftForActive();
+      renderAll();
+    };
+    document.getElementById("addStaffBtn").addEventListener("click", addFn);
+    document.getElementById("newNameInput").addEventListener("keydown", e => { if (e.key === "Enter") addFn(); });
+  }
 
-    // entry grid
-    document.getElementById("entryGrid").innerHTML = METRICS.map(m => `
+  function renderEmptyState() {
+    const el = document.getElementById("emptyState");
+    el.innerHTML = (roster.length === 0 && !managingStaff)
+      ? `<div class="emptyState">No staff yet — tap "+ Manage" to add your first team member.</div>` : "";
+  }
+
+  function renderLoggingSection() {
+    const el = document.getElementById("loggingSection");
+    if (!activeId) { el.innerHTML = ""; return; }
+    const name = (roster.find(s => s.id === activeId) || {}).name || "—";
+    const vals = draftVals();
+    const bigGauges = ["calls", "videos"].map(k => {
+      const m = METRICS.find(x => x.key === k);
+      return `<div class="gaugeWrap">${gaugeSVG(vals[k], goals[k], true)}<div class="gaugeLabel" style="font-size:13px;margin-top:2px;">${m.label.toUpperCase()}</div></div>`;
+    }).join("");
+    const smallGauges = ["texts", "emails", "aptSet"].map(k => {
+      const m = METRICS.find(x => x.key === k);
+      return `<div class="gaugeWrap">${gaugeSVG(vals[k], goals[k], false)}<div class="gaugeLabel" style="font-size:10px;">${m.label.toUpperCase()}</div></div>`;
+    }).join("");
+    const activityInputs = METRICS.map(m => `
       <div>
         <div class="fieldLabel">${m.short}</div>
         <input class="numInput" type="text" inputmode="numeric" data-key="${m.key}" value="${draft[m.key] || ""}" placeholder="0">
       </div>
     `).join("");
-    document.querySelectorAll("#entryGrid input").forEach(inp => {
+    const leadInputs = LEAD_METRICS.map(m => `
+      <div>
+        <div class="fieldLabel">${m.short}</div>
+        <input class="numInput" type="text" inputmode="numeric" data-key="${m.key}" value="${draft[m.key] || ""}" placeholder="0">
+      </div>
+    `).join("");
+    el.innerHTML = `
+      <div class="loggingFor">LOGGING FOR <span>${escapeHtml(name).toUpperCase()}</span></div>
+      <div class="gaugeRowBig">${bigGauges}</div>
+      <div class="gaugeRowSmall">${smallGauges}</div>
+      <div class="panelBox">
+        <div class="rowBetween">
+          <div class="panelTitle">LOG TODAY</div>
+          <div class="saveFlash" id="saveFlash">SAVED</div>
+        </div>
+        <div class="grid3">${activityInputs}</div>
+        <div class="sectionLabel">LEAD SOURCES</div>
+        <div class="grid3">${leadInputs}</div>
+      </div>
+    `;
+    document.querySelectorAll("#loggingSection input[data-key]").forEach(inp => {
       inp.addEventListener("input", e => {
         const v = e.target.value;
         if (v !== "" && !/^\d{0,4}$/.test(v)) { e.target.value = v.replace(/\D/g,"").slice(0,4); }
@@ -198,79 +305,183 @@
       inp.addEventListener("blur", saveToday);
       inp.addEventListener("change", saveToday);
     });
+  }
 
-    // goals grid
-    document.getElementById("goalsGrid").innerHTML = METRICS.map(m => `
+  function saveToday() {
+    if (!activeId) return;
+    document.querySelectorAll("#loggingSection input[data-key]").forEach(inp => {
+      draft[inp.dataset.key] = inp.value;
+    });
+    const vals = draftVals();
+    setEntryStorage(activeId, TODAY, vals);
+    const flash = document.getElementById("saveFlash");
+    if (flash) {
+      flash.classList.add("show");
+      setTimeout(() => flash.classList.remove("show"), 900);
+    }
+    renderLeaderboard();
+    renderLeadsSection();
+    refreshGaugesInPlace(vals);
+  }
+
+  function refreshGaugesInPlace(vals) {
+    const bigWrap = document.querySelector(".gaugeRowBig");
+    const smallWrap = document.querySelector(".gaugeRowSmall");
+    if (!bigWrap || !smallWrap) return;
+    const bigKeys = ["calls", "videos"];
+    const smallKeys = ["texts", "emails", "aptSet"];
+    bigWrap.querySelectorAll(".gaugeWrap").forEach((wrap, i) => {
+      const k = bigKeys[i];
+      wrap.querySelector("svg").outerHTML = gaugeSVG(vals[k], goals[k], true);
+    });
+    smallWrap.querySelectorAll(".gaugeWrap").forEach((wrap, i) => {
+      const k = smallKeys[i];
+      wrap.querySelector("svg").outerHTML = gaugeSVG(vals[k], goals[k], false);
+    });
+  }
+
+  function scopeDayKeysFn(scope) {
+    if (scope === "today") return [TODAY];
+    if (scope === "week") return Array.from({ length: 7 }, (_, i) => keyForOffset(i));
+    return monthDayKeys();
+  }
+
+  function computeLeaderboard() {
+    const keys = scopeDayKeysFn(boardScope);
+    const days = keys.length;
+    return roster.map(s => {
+      let calls = 0, videos = 0;
+      keys.forEach(key => {
+        const rec = (s.id === activeId && key === TODAY) ? draftVals() : getEntry(s.id, key);
+        calls += rec.calls || 0; videos += rec.videos || 0;
+      });
+      const callGoal = (goals.calls || 1) * days;
+      const videoGoal = (goals.videos || 1) * days;
+      const callPct = Math.min(calls / callGoal, 1.5);
+      const videoPct = Math.min(videos / videoGoal, 1.5);
+      const pace = Math.round((callPct * CALL_WEIGHT + videoPct * VIDEO_WEIGHT) * 100);
+      return { id: s.id, name: s.name, calls, videos, pace };
+    }).sort((a, b) => b.pace - a.pace || b.videos - a.videos || b.calls - a.calls);
+  }
+
+  function renderLeaderboard() {
+    const el = document.getElementById("leaderboardSection");
+    if (roster.length === 0) { el.innerHTML = ""; return; }
+    const lb = computeLeaderboard();
+    const rows = lb.map((s, i) => `
+      <div class="lbRow">
+        <div class="lbRank" style="${i < 3 ? `color:${RANK_COLORS[i]}` : ""}">${i + 1}</div>
+        <div class="lbName" style="${s.id === activeId ? "font-weight:600;" : ""}">${escapeHtml(s.name)}</div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="lbStat"><div class="lbStatVal" style="color:${COLORS.blue}">${s.calls}</div><div class="lbStatLabel">CALLS</div></div>
+          <div class="lbStat"><div class="lbStatVal" style="color:${COLORS.amber}">${s.videos}</div><div class="lbStatLabel">VIDS</div></div>
+          <div class="lbPace"><div class="lbPaceVal" style="color:${statusColor(s.pace/100)}">${s.pace}%</div><div class="lbStatLabel">PACE</div></div>
+        </div>
+      </div>
+    `).join("");
+    el.innerHTML = `
+      <div class="panelBox">
+        <div class="rowBetween">
+          <div class="panelTitle">LEADERBOARD</div>
+          <div class="scopeToggle" id="lbScopeToggle">
+            <div class="scopeBtn ${boardScope==="today"?"active":""}" data-scope="today">TODAY</div>
+            <div class="scopeBtn ${boardScope==="week"?"active":""}" data-scope="week">WEEK</div>
+            <div class="scopeBtn ${boardScope==="month"?"active":""}" data-scope="month">MONTH</div>
+          </div>
+        </div>
+        <div class="subTitle">Ranked by pace toward goal — videos weighted ${Math.round(VIDEO_WEIGHT*100)}%, calls ${Math.round(CALL_WEIGHT*100)}%.</div>
+        ${rows}
+      </div>
+    `;
+    document.querySelectorAll("#lbScopeToggle [data-scope]").forEach(el2 => {
+      el2.addEventListener("click", () => { boardScope = el2.dataset.scope; renderLeaderboard(); });
+    });
+  }
+
+  function renderLeadsSection() {
+    const el = document.getElementById("leadsSection");
+    if (roster.length === 0) { el.innerHTML = ""; return; }
+    const mKeys = monthDayKeys();
+    const rows = roster.map(s => {
+      const todayRec = (s.id === activeId) ? draftVals() : getEntry(s.id, TODAY);
+      const dailyLeads = (todayRec.freshUp||0) + (todayRec.phoneUp||0) + (todayRec.internetUp||0);
+      let monthlyLeads = 0, monthlyTasks = 0;
+      mKeys.forEach(key => {
+        const rec = (s.id === activeId && key === TODAY) ? draftVals() : getEntry(s.id, key);
+        monthlyLeads += (rec.freshUp||0) + (rec.phoneUp||0) + (rec.internetUp||0);
+        monthlyTasks += (rec.calls||0) + (rec.texts||0) + (rec.emails||0) + (rec.videos||0);
+      });
+      const tasksPerLead = monthlyLeads > 0 ? (monthlyTasks / monthlyLeads) : 0;
+      return { id: s.id, name: s.name, dailyLeads, monthlyLeads, tasksPerLead };
+    }).sort((a, b) => b.monthlyLeads - a.monthlyLeads);
+    const rowsHtml = rows.map(s => `
+      <div class="leadRow">
+        <div class="leadName" style="${s.id === activeId ? "font-weight:600;" : ""}">${escapeHtml(s.name)}</div>
+        <div style="min-width:46px;text-align:right;font-family:'Oswald',sans-serif;font-size:15px;">${s.dailyLeads}</div>
+        <div style="min-width:52px;text-align:right;font-family:'Oswald',sans-serif;font-size:15px;color:${COLORS.amber};font-weight:600;">${s.monthlyLeads}</div>
+        <div style="min-width:66px;text-align:right;font-family:'Oswald',sans-serif;font-size:15px;color:${COLORS.blue};">${s.tasksPerLead > 0 ? s.tasksPerLead.toFixed(1) : "—"}</div>
+      </div>
+    `).join("");
+    el.innerHTML = `
+      <div class="panelBox">
+        <div class="panelTitle" style="margin-bottom:4px;">LEAD COUNTS</div>
+        <div class="subTitle">Fresh Up + Phone Up + Internet Up combined. Tasks/Lead = (calls+texts+emails+videos) ÷ leads, month to date.</div>
+        <div class="leadHeader">
+          <div style="flex:1;">NAME</div>
+          <div style="min-width:46px;text-align:right;">TODAY</div>
+          <div style="min-width:52px;text-align:right;">MONTH</div>
+          <div style="min-width:66px;text-align:right;">TASKS/LEAD</div>
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  function renderGoalsSection() {
+    const el = document.getElementById("goalsSection");
+    const inputs = ALL_METRICS.map(m => `
       <div>
         <div class="fieldLabel">${m.short}</div>
         <input class="numInput" style="font-size:16px;padding:7px 6px;" type="text" inputmode="numeric" data-goalkey="${m.key}" value="${goals[m.key]}">
       </div>
     `).join("");
-    document.querySelectorAll("#goalsGrid input").forEach(inp => {
-      inp.addEventListener("change", e => {
-        const v = e.target.value;
-        goals[e.target.dataset.goalkey] = v === "" ? 0 : Number(v);
-        localStorage.setItem("goals", JSON.stringify(goals));
-        render();
-      });
-    });
-
-    // streak
-    let streak = 0;
-    for (let i = 0; i < 60; i++) {
-      const key = keyForOffset(i);
-      const rec = key === TODAY ? draft : getEntry(key);
-      if (!rec || Object.keys(rec).length === 0) break;
-      if ((rec.calls || 0) >= goals.calls && (rec.videos || 0) >= goals.videos) streak++;
-      else break;
-    }
-    document.getElementById("streakNum").textContent = streak;
-    document.getElementById("streakNum").style.color = streak > 0 ? COLORS.amber : COLORS.creamDim;
-
-    // 7 day chart
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const key = keyForOffset(i);
-      const rec = key === TODAY ? draft : getEntry(key);
-      const dayLabel = new Date(new Date().setDate(new Date().getDate() - i)).toLocaleDateString(undefined, { weekday: "short" }).toUpperCase();
-      days.push({ key, dayLabel, calls: rec.calls || 0, videos: rec.videos || 0 });
-    }
-    const maxVal = Math.max(1, ...days.map(d => Math.max(d.calls, d.videos)));
-    document.getElementById("chartArea").innerHTML = days.map(d => `
-      <div class="dayCol">
-        <div style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center;">
-          <div class="bar" style="height:${(d.calls/maxVal*100).toFixed(0)}%;background:${COLORS.steel};"></div>
-          <div class="bar" style="height:${(d.videos/maxVal*100).toFixed(0)}%;background:${COLORS.amber};"></div>
+    el.innerHTML = `
+      <div class="panelBox">
+        <div class="toggleRow" id="goalsToggle">
+          <div class="panelTitle">TEAM DAILY GOALS</div>
+          <div style="font-size:16px;color:${COLORS.creamDim};">${editingGoals ? "–" : "+"}</div>
         </div>
-        <div class="dayLabel">${d.dayLabel}</div>
+        ${editingGoals ? `<div class="grid3" style="margin-top:12px;">${inputs}</div>` : ""}
       </div>
-    `).join("");
-    const totals = days.reduce((a, d) => ({ calls: a.calls + d.calls, videos: a.videos + d.videos }), { calls: 0, videos: 0 });
-    document.getElementById("weekTotals").textContent = `${totals.calls} calls · ${totals.videos} videos`;
-  }
-
-  function saveToday() {
-    const vals = {};
-    METRICS.forEach(m => {
-      const inp = document.querySelector(`#entryGrid input[data-key="${m.key}"]`);
-      vals[m.key] = inp && inp.value !== "" ? Number(inp.value) : 0;
+    `;
+    document.getElementById("goalsToggle").addEventListener("click", () => {
+      editingGoals = !editingGoals;
+      renderGoalsSection();
     });
-    setEntry(TODAY, vals);
-    const flash = document.getElementById("saveFlash");
-    flash.classList.add("show");
-    setTimeout(() => flash.classList.remove("show"), 900);
-    render();
+    if (editingGoals) {
+      document.querySelectorAll("#goalsSection [data-goalkey]").forEach(inp => {
+        inp.addEventListener("change", e => {
+          const v = e.target.value;
+          goals[e.target.dataset.goalkey] = v === "" ? 0 : Number(v);
+          saveGoals();
+          renderAll();
+        });
+      });
+    }
   }
 
-  document.getElementById("goalsToggle").addEventListener("click", () => {
-    const grid = document.getElementById("goalsGrid");
-    const chevron = document.getElementById("goalsChevron");
-    const open = grid.style.display !== "none";
-    grid.style.display = open ? "none" : "grid";
-    chevron.textContent = open ? "+" : "–";
-  });
+  function renderAll() {
+    document.getElementById("dateStr").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    renderChips();
+    renderManageBox();
+    renderEmptyState();
+    renderLoggingSection();
+    renderLeaderboard();
+    renderLeadsSection();
+    renderGoalsSection();
+  }
 
-  render();
+  renderAll();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
